@@ -1,0 +1,11 @@
+[project]
+name = "lab"
+version = "0.1.0"
+description = "Estudos de IA aplicada: MCP, embeddings, RAG, evals e observabilidade"
+requires-python = ">=3.12"
+dependencies = [
+    "mcp[cli]>=2.4.1",
+]
+
+[tool.uv]
+package = false
