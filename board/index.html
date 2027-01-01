@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>AI study plan</title>
+<meta name="claude:search" content="Kanban board for an applied AI study plan: a five-day project (MCP, embeddings, RAG, evaluation, observability) and the free courses with certificates that follow. Steps can be checked off and cards moved between To do, Doing and Done. At the top, a magenta route on light blue shows the six credentials. Also: board, checklist, learning path.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--sea:light-dark(#bfe3ee,#143643);--land:light-dark(#fbfbf2,#0d1c24);--card:light-dark(#ffffff,#172b35);--ink:light-dark(#13242e,#eaf3f2);--soft:light-dark(#4a5a62,#a9bcc2);--line:light-dark(#d5d8c8,#2c444f);--brown:light-dark(#8f4414,#e6a273);--route:light-dark(#c00f70,#ff74b8);--on:light-dark(#ffffff,#2a0318)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*,::before,::after{box-sizing:border-box}*{min-width:0}
+body{margin:0;background:var(--land);color:var(--ink);font:16px/1.5 Overpass,"Segoe UI",sans-serif;overflow-x:clip}
+header,main{padding:clamp(24px,4vw,44px) max(5vw,16px)}
+header>*,main>*{max-width:1240px;margin-inline:auto}
+header{background:var(--sea)}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;font-weight:800;margin-block:0 8px}
+header p{margin-block:0 28px;padding-right:max(0px,calc(100% - 62ch))}
+#route{list-style:none;padding:0;margin-block:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+#route li{position:relative;padding:36px 12px 0 0;line-height:1.25}
+#route li::before{content:"";position:absolute;top:11px;left:0;right:0;border-top:4px dotted var(--route)}
+#route li:last-child::before{display:none}
+#route li.ok::before{border-top-style:solid}
+#route li::after{content:"";position:absolute;top:0;left:0;width:26px;height:26px;border-radius:50%;border:4px solid var(--route);background:var(--sea)}
+#route li.ok::after{content:"✓";background:var(--route);color:var(--on);font:800 14px/20px Overpass,sans-serif;text-align:center}
+#route b{display:block}#route span{font-size:14px}
+#msg{margin-block:0 16px;color:var(--brown);font-weight:600}#msg:empty{display:none}
+#board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start}
+#board section{border-top:4px solid var(--ink);padding-top:12px;min-height:140px}
+#board section.over{outline:3px dashed var(--route);outline-offset:6px}
+h2{font-size:20px;margin:0 0 12px;display:flex;justify-content:space-between}
+h2 span{color:var(--soft);font-weight:600}
+.none{color:var(--soft);margin:0;padding:18px 0}
+article{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px;margin-bottom:14px}
+article[draggable=true]{cursor:grab}
+h3{font-size:18px;line-height:1.2;margin:0 0 4px}
+.time{color:var(--soft);font-size:14px;margin:0 0 10px}
+.time b{color:var(--brown)}
+.goal{margin:0 0 6px;font-size:15px}
+summary{cursor:pointer;font-weight:600;padding:10px 0;min-height:44px}
+label{display:grid;grid-template-columns:22px 1fr;gap:10px;padding:8px 0;font-size:15px;line-height:1.35;cursor:pointer}
+input{width:20px;height:20px;margin:0;accent-color:var(--route)}
+input:checked+span{color:var(--soft);text-decoration:line-through}
+.links{margin:6px 0 4px;font-size:15px}
+a{color:var(--route);font-weight:600;display:inline-block;padding:6px 14px 6px 0}
+.act{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+button{font:600 15px Overpass,sans-serif;min-height:44px;padding:8px 16px;border-radius:4px;border:2px solid var(--ink);background:none;color:var(--ink);cursor:pointer}
+button.go{background:var(--ink);color:var(--land)}
+button:disabled,input:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--route);outline-offset:2px}
+@media(max-width:820px){#board{grid-template-columns:minmax(0,1fr)}#board section{min-height:0}
+#route{grid-template-columns:minmax(0,1fr)}#route li{padding:2px 0 18px 40px;min-height:52px}#route li:last-child{padding-bottom:0}
+#route li::before{top:0;bottom:0;left:11px;right:auto;border-top:0;border-left:4px dotted var(--route)}#route li.ok::before{border-left-style:solid}
+#route b{display:inline;margin-right:6px}}
+</style></head><body>
+<header>
+<h1>AI study plan</h1>
+<p>Five days on a single project: an assistant that answers questions about the Foundation's ADRs. Then, the free certificates. The route shows the six credentials along the way.</p>
+<ol id="route"></ol>
+</header>
+<main>
+<p id="msg" role="status">Loading your progress…</p>
+<div id="board"></div>
+</main>
+<script>
+{
+const two='Explain the topic in 2 minutes, in my own words';
+const A='https://academy.claude.com/courses/',H='https://huggingface.co/learn/agents-course/';
+const cards=[
+{id:'d1',t:'Day 1: MCP',h:'2.5 h course + project',c:'Badge',g:'in Claude Code, “what does ADR 0019 decide?” calls my tool and gets the right answer.',s:['Build an MCP server course, from Anthropic','Server with list_adrs and read_adr(number)','Test in the MCP Inspector and connect to Claude Code',two],l:[['Course',A+'build-an-mcp-server'],['Inspector','https://modelcontextprotocol.io/docs/2026-07-28/tools/inspector']]},
+{id:'d2',t:'Day 2: embeddings and vector databases',h:'2 to 3 h',g:'“how do we deploy?” returns the 3 right ADRs, and I can explain each one.',s:['Search by hand, with numpy and cosine','The same search in pgvector, with an HNSW index','Compare the two and read the chunks that came back',two],l:[['pgvector','https://github.com/pgvector/pgvector']]},
+{id:'d3',t:'Day 3: RAG',h:'2 to 3 h',g:'I find a question it gets wrong and say which step failed.',s:['search_adrs(question) tool, always with a citation','Save the final prompt of every answer','Locate the error: search, context or model',two],l:[['Contextual Retrieval','https://www.anthropic.com/news/contextual-retrieval']]},
+{id:'d4',t:'Day 4: evaluation and guardrails',h:'1 h and 2 h courses + project',c:'Badge',g:'I have a number before and after an improvement, and the test attack fails.',s:['Introduction to evals course, from Anthropic','20 questions with expected answers and the script that measures them','File with a malicious instruction and the guardrail that blocks it',two,'Improving Agents With Evals course, from LangChain (can wait)'],l:[['Evals course',A+'introduction-to-evals'],['Agent evals','https://academy.langchain.com/courses/improving-agents-with-evals']]},
+{id:'d5',t:'Day 5: AI observability',h:'2 to 3 h',g:'I can point to the slowest and the most expensive step of the project.',s:['Trace the project with OpenTelemetry and Langfuse or Phoenix','Run the 20 questions with tracing on','Follow the trace of a wrong answer','Write down what the Command Center already measures and what was missing',two],l:[['Langfuse','https://langfuse.com/docs/observability/overview'],['Phoenix','https://arize.com/docs/phoenix']]},
+{id:'hf1',t:'Hugging Face: agent fundamentals',h:'Unit 1 of the Agents Course',c:'Certificate',g:'fundamentals certificate issued in my name.',s:['Complete Unit 1','Get the certificate'],l:[['Course',H+'unit0/introduction']]},
+{id:'hf2',t:'Hugging Face: completion',h:'3 to 4 h a week, no deadline',c:'Certificate',g:'more than 30% on the final challenge. Covers LangGraph and agents in Python.',s:['Study the framework units, with LangGraph','Submit one assignment','Score above 30% on the final challenge','Get the certificate'],l:[['Certificate rules',H+'unit4/get-your-certificate']]},
+{id:'kg',t:'Kaggle: Intro to Machine Learning',h:'About 3 h (third-party estimate)',c:'Certificate',g:'I can say when to use traditional ML and when to use an LLM.',s:['Complete the lessons and exercises','Download the certificate'],l:[['Course','https://www.kaggle.com/learn/intro-to-machine-learning']]},
+{id:'neo',t:'Neo4j: generative AI exam',h:'2 h course + 1 h exam',c:'Certification',g:'at least 80% on the 50 questions. The exam also covers knowledge graphs.',s:['GenerativeAI Fundamentals prep course','Pass the exam'],l:[['Preparation','https://graphacademy.neo4j.com/courses/genai-fundamentals/'],['Exam','https://graphacademy.neo4j.com/certifications']]}
+];
+const creds=[['MCP','Anthropic, badge','d1',0],['Evals','Anthropic, badge','d4',0],['Fundamentals','Hugging Face, certificate','hf1',1],['Agents','Hugging Face, certificate','hf2',3],['Machine learning','Kaggle, certificate','kg',1],['Generative AI','Neo4j, certification','neo',1]];
+const cols=[['todo','To do','Everything has been started.'],['doing','Doing','Begin with Day 1: press Start.'],['done','Done','What you finish shows up here.']];
+const $=i=>document.getElementById(i),st={},open={};
+let db=null,ready=false;
+const get=id=>st[id]||{col:'todo',done:[]};
+const say=t=>$('msg').textContent=t;
+function draw(){
+ const f=document.activeElement?.id;
+ $('route').innerHTML=creds.map(([n,w,c,i])=>{const s=get(c),ok=s.done.includes(i)||(s.col==='done'&&c[0]!=='d');return `<li class="${ok?'ok':''}"><b>${n}</b><span>${w}${ok?', earned':''}</span></li>`}).join('');
+ const next=cards.find(c=>get(c.id).col==='todo')?.id,dis=ready?'':'disabled';
+ $('board').innerHTML=cols.map(([k,n,none])=>{
+  const list=cards.filter(c=>get(c.id).col===k);
+  return `<section data-col="${k}" aria-label="${n}"><h2>${n}<span>${list.length}</span></h2>${list.map(c=>{
+   const s=get(c.id),o=open[c.id]??(k==='doing'||c.id===next);
+   return `<article draggable="${ready}" data-id="${c.id}"><h3>${c.t}</h3><p class="time">${c.h}${c.c?` · <b>${c.c}</b>`:''}</p><p class="goal"><b>Done when:</b> ${c.g}</p>
+<details ${o?'open':''}><summary id="s-${c.id}">${s.done.length} of ${c.s.length} steps</summary>${c.s.map((x,i)=>`<label><input type="checkbox" id="${c.id}-${i}" data-step="${i}" ${s.done.includes(i)?'checked':''} ${dis}><span>${x}</span></label>`).join('')}</details>
+<div class="links">${c.l.map(([a,u])=>`<a href="${u}" target="_blank" rel="noopener">${a}</a>`).join('')}</div>
+<div class="act">${k==='todo'?`<button class="go" id="go-${c.id}" data-to="doing" ${dis}>Start</button>`:k==='doing'?`<button class="go" id="go-${c.id}" data-to="done" ${dis}>Finish</button><button id="bk-${c.id}" data-to="todo" ${dis}>Move back</button>`:`<button id="bk-${c.id}" data-to="doing" ${dis}>Reopen</button>`}</div></article>`}).join('')||`<p class="none">${none}</p>`}</section>`}).join('');
+ if(f)$(f)?.focus({preventScroll:true});
+}
+let chain=Promise.resolve();
+function save(id,v){
+ if(!ready)return;
+ st[id]=v;draw();
+ if(!db)return;
+ chain=chain.then(()=>db.doc('cards/'+id).set({col:v.col,done:v.done})).then(()=>say(''),()=>say('Could not save the last change. Reload the page and try again.'));
+}
+const move=(id,col)=>{if(get(id).col!==col)save(id,{...get(id),col})};
+const b=$('board'),idOf=e=>e.target.closest('article')?.dataset.id;
+b.addEventListener('click',e=>{const to=e.target.dataset.to;if(to){const id=idOf(e);delete open[id];move(id,to)}});
+b.addEventListener('toggle',e=>{const id=idOf(e);if(id)open[id]=e.target.open},true);
+b.addEventListener('change',e=>{const i=+e.target.dataset.step,id=idOf(e),s=get(id),done=s.done.filter(x=>x!==i);if(e.target.checked)done.push(i);save(id,{col:s.col==='todo'&&done.length?'doing':s.col,done})});
+b.addEventListener('dragstart',e=>e.dataTransfer.setData('text/plain',idOf(e)||''));
+b.addEventListener('dragover',e=>{const s=e.target.closest('section');if(s){e.preventDefault();b.querySelectorAll('.over').forEach(x=>x!==s&&x.classList.remove('over'));s.classList.add('over')}});
+b.addEventListener('dragend',()=>b.querySelectorAll('.over').forEach(x=>x.classList.remove('over')));
+b.addEventListener('drop',e=>{const s=e.target.closest('section'),id=e.dataTransfer.getData('text/plain');if(!s)return;e.preventDefault();s.classList.remove('over');if(cards.some(c=>c.id===id))move(id,s.dataset.col)});
+draw();
+(async()=>{
+ const slow=setTimeout(()=>say('Your progress is taking a while to load. If this continues, reload the page.'),10000);
+ const off=()=>{clearTimeout(slow);say('Could not open your saved progress. You can read the plan, but not check steps off.')};
+ try{
+  db=await window.claude?.use?.('db');
+  if(!db)return off();
+  db.collection('cards').onSnapshot(q=>{
+   if(q.metadata?.fromCache&&!q.docs.length)return;
+   clearTimeout(slow);
+   q.docs.forEach(d=>{const v=d.data();if(v)st[d.id]={col:cols.some(c=>c[0]===v.col)?v.col:'todo',done:Array.isArray(v.done)?v.done.filter(Number.isInteger):[]}});
+   if(!ready){ready=true;say('')}
+   draw();
+  },off);
+ }catch{off()}
+})();
+}
+</script></body></html>
