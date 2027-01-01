@@ -11,7 +11,11 @@ mcp = MCPServer("rooms")
 # your tools use this connection to call the booking API
 api = httpx2.AsyncClient(base_url="https://booking.example.com")
 
-# your tools go here
+@mcp.tool(annotations=ToolAnnotations(read_only_hint=True))
+async def find_available_rooms(
+    day: date, hour: int, people: int = 1
+) -> dict[str, Any]:
+    """Find rooms that are available for one hour and seat enough people."""
 
 if __name__ == "__main__":
     mcp.run()
