@@ -68,8 +68,8 @@ async def book_room(
     if response.is_error:
         raise ToolError(
             f"The booking failed with status {response.status_code}. The room is not booked.")
-    
-    return {}
+
+    return {"booked": True, "room_id": room_id, "day": day.isoformat(), "hour": hour}
 
 
 if __name__ == "__main__":
