@@ -23,12 +23,21 @@ async def find_available_rooms(
     people: int = 1
 ) -> dict[str, Any]:
     """Find rooms that are available for one hour and seat enough people."""
-    result: dict[str, Any] = {}
-
-    # Inside a tool:
     logger.info("Searching rooms")  # goes to standard error right away
+    try:
+        response = await api.get("/rooms", params={"day": day.isoformat(), "hour": hour, "people": people})
+    except httpx2.RequestError:  # the API didn't reply
+        response = None
 
-    return result
+    if response is None or response.status_code >= 500:
+        raise ToolError("The booking API did not answer. Searching changes nothing, so it is safe to try again.")
+    if response.is_error:
+        raise ToolError(f"The search failed with status {response.status_code}. Check the day, hour and people.")
+
+    rooms = response.json()
+    if not rooms:
+        return {"rooms": [], "message": f"No rooms for {people} at {hour}:00 on {day}. Try another hour."}
+    return {"rooms": rooms}
 
 @mcp.tool(
     annotations=ToolAnnotations(
